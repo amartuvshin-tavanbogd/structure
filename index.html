@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Таван Богд Тек — Багийн бүтэц (интерактив org chart)</title>
+<meta name="claude:search" content="Таван Богд Тек компанийн технологийн 5 албаны 92 орон тоог 6 POD болгон хуваарилсан интерактив байгууллагын бүтцийн зураг. POD бүр өөрийн өнгөтэй, зангилаа бүр нэг албан тушаал бөгөөд ажилтны нэр, зураг, POD бүрийн төслийг харуулна. Монгол, англи хэл, цайвар, бараан горимтой, задлах, томруулах, хайх боломжтой. Org chart, team structure, бүтцийн схем.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<script>
+(function(){var t,l;try{t=localStorage.getItem('orgchart-theme');l=localStorage.getItem('orgchart-lang')}catch(e){}
+if(t!=='dark'&&t!=='light')t=window.matchMedia&&matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';
+var r=document.documentElement;r.setAttribute('data-theme',t);r.setAttribute('lang',l==='en'?'en':'mn')})();
+</script>
+<style>
+/* Design: calm neutral surface, white cards, colour reserved for telling the six teams apart, Inter throughout */
+:root{--bg:#F5F6F8;--card:#FFFFFF;--ink:#141821;--muted:#5A6373;--border:#E1E5EB;--line:#A6AFBD;--accent:#2F5FE0;--gap:#C2410C;--gap-ink:#9A3412;--gap-bg:#FFF7ED;--ok:#0B6B4F;--shadow:0 1px 2px rgba(16,24,40,.06);--shadow-h:0 8px 20px rgba(16,24,40,.10);--t1:#2F5FE0;--t2:#0B8378;--t3:#7A4FD0;--t4:#A86400;--t5:#C2385F;--t6:#557411}
+html[data-theme="dark"]{color-scheme:dark;--bg:#0F1218;--card:#1A1F29;--ink:#EEF1F6;--muted:#A3ADBD;--border:#2C3442;--line:#5B667E;--accent:#7C9BFF;--gap:#FB923C;--gap-ink:#FDBA74;--gap-bg:#2A1D12;--ok:#5FD3A8;--shadow:0 1px 2px rgba(0,0,0,.4);--shadow-h:0 8px 20px rgba(0,0,0,.45);--t1:#7C9BFF;--t2:#3CC4B6;--t3:#B197F5;--t4:#E7A93C;--t5:#F27E9E;--t6:#A6C753}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,sans-serif;font-size:14px;line-height:1.45;display:flex;flex-direction:column;min-height:100vh}
+button,input,textarea{font:inherit;color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.head{padding:20px 24px 14px;display:flex;flex-wrap:wrap;gap:16px 32px;align-items:center;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:16px;min-width:0}
+.logo{flex:none;position:relative;display:flex;align-items:center;justify-content:center;height:48px;min-width:48px;border-radius:12px}
+.logo[hidden]{display:none}
+.logo img{display:block;height:48px;max-width:180px;object-fit:contain}
+.logo.can{cursor:pointer}
+.logo.empty{padding:0 14px;border:1.5px dashed var(--line);color:var(--muted);font-size:12.5px;font-weight:500}
+.logo.can:hover{outline:2px solid var(--accent);outline-offset:3px}
+.logo input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.head h1{margin:0;font-size:22px;line-height:28px;font-weight:700;letter-spacing:-.01em}
+.head p{margin:3px 0 0;color:var(--muted);max-width:720px;font-size:13.5px}
+.stats{display:flex;flex-wrap:wrap;gap:8px}
+.stat{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:7px 14px;min-width:104px}
+.stat b{display:block;font-size:20px;line-height:24px}
+.stat span{font-size:12px;color:var(--muted)}
+.stat.gap{background:var(--gap-bg);border:1.5px dashed var(--gap)}
+.stat.gap b,.stat.gap span{color:var(--gap-ink)}
+</style>
+<header class="head">
+  <div class="brand">
+    <label class="logo" id="logo" hidden></label>
+    <div>
+      <h1 data-i18n="title">Таван Богд Тек — технологийн POD бүтэц</h1>
+      <p data-i18n="lead">Технологийн 5 албаны 92 орон тоог 6 POD болгон хуваарилсан санал. POD бүр өөрийн өнгөтэй. Зангилааны доорх товчоор задална.</p>
+    </div>
+  </div>
+  <div class="stats">
+    <div class="stat"><b>92</b><span data-i18n="s_total">нийт орон тоо</span></div>
+    <div class="stat"><b id="sCore">49</b><span data-i18n="s_core">POD цөм бүрэлдэхүүн</span></div>
+    <div class="stat"><b id="sAtt">15</b><span data-i18n="s_att">хавсарсан мэргэжилтэн</span></div>
+    <div class="stat gap" id="sGapBox"><b id="sGap">4</b><span id="sGapText">дутуу: бизнес аналист 2, QA 2</span></div>
+  </div>
+</header>
+
+<style>
+.bar{padding:0 24px 10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.seg{display:flex;border:1px solid var(--border);border-radius:10px;overflow:hidden;background:var(--card)}
+.bar button{min-height:40px;padding:0 14px;background:var(--card);border:0;cursor:pointer;font-weight:500;transition:background-color .15s,color .15s}
+.seg button+button{border-left:1px solid var(--border)}
+.bar button:hover{background:var(--bg)}
+.bar button[aria-pressed="true"]{background:var(--ink);color:var(--card)}
+.bar button:focus-visible,.bar input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.bar .ic{width:40px;padding:0;display:inline-flex;align-items:center;justify-content:center}
+.bar svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.bar .solo{border:1px solid var(--border);border-radius:10px}
+.bar .sp{flex:1}
+.bar .scn-d{flex:1 1 320px;min-width:0;font-size:13px;color:var(--muted)}
+#theme .sun{display:none}
+html[data-theme="dark"] #theme .sun{display:inline}
+html[data-theme="dark"] #theme .moon{display:none}
+.search{display:flex;align-items:center;gap:8px}
+.search input{min-height:40px;width:250px;max-width:100%;padding:0 12px;background:var(--card);border:1px solid var(--border);border-radius:10px}
+.search output{font-size:12px;color:var(--muted);min-width:52px}
+.sync{padding:0 24px 10px;font-size:12.5px;color:var(--muted);display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;min-height:22px}
+.sync .st{display:inline-flex;align-items:center;gap:8px}
+.sync .st[hidden]{display:none}
+.sync i{flex:none;width:8px;height:8px;border-radius:50%;background:var(--line)}
+.sync.ok i{background:var(--ok)}
+.sync.warn i{background:var(--gap)}
+.sample{padding:2px 10px;border-radius:999px;background:var(--gap-bg);color:var(--gap-ink);border:1px dashed var(--gap);font-weight:500}
+.sample[hidden]{display:none}
+@media (max-width:820px){.bar .sp{display:none}.search{width:100%}.search input{flex:1;width:auto}}
+</style>
+<div class="bar">
+  <div class="seg" role="group" data-i18n-attr="aria-label:a_scn" aria-label="Бүтцийн хувилбар">
+    <button type="button" data-scn="a" aria-pressed="true" data-i18n="scn_a">А · одоогийн</button>
+    <button type="button" data-scn="b" aria-pressed="false" data-i18n="scn_b">Б · санал</button>
+  </div>
+  <span id="scnText" class="scn-d"></span>
+</div>
+<div class="bar" role="toolbar" data-i18n-attr="aria-label:a_toolbar" aria-label="Бүтцийн зургийн удирдлага">
+  <div class="seg" role="group" data-i18n-attr="aria-label:a_views" aria-label="Харагдац">
+    <button type="button" data-view="overview" aria-pressed="true" data-i18n="v_overview">Тойм</button>
+    <button type="button" data-view="teams" aria-pressed="false" data-i18n="v_teams">POD бүрэлдэхүүн</button>
+    <button type="button" data-view="all" aria-pressed="false" data-i18n="v_all">Бүгдийг дэлгэх</button>
+  </div>
+  <div class="seg" role="group" data-i18n-attr="aria-label:a_canvas" aria-label="Зургийн удирдлага">
+    <button type="button" class="ic" id="fit" data-i18n-attr="aria-label:fit;title:fit" aria-label="Дэлгэцэд багтаах" title="Дэлгэцэд багтаах"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V5h4M20 9V5h-4M4 15v4h4M20 15v4h-4"/></svg></button>
+    <button type="button" class="ic" id="zin" data-i18n-attr="aria-label:zin;title:zin" aria-label="Томруулах" title="Томруулах"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+    <button type="button" class="ic" id="zout" data-i18n-attr="aria-label:zout;title:zout" aria-label="Жижгэрүүлэх" title="Жижгэрүүлэх"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+    <button type="button" class="ic" id="layout" data-i18n-attr="aria-label:layout;title:layout" aria-label="Чиглэл солих" title="Чиглэл солих"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h13M13 3l4 4-4 4M20 17H7M11 13l-4 4 4 4"/></svg></button>
+    <button type="button" class="ic" id="compact" aria-pressed="true" data-i18n-attr="aria-label:compact;title:compact" aria-label="Нягт байрлал" title="Нягт байрлал"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg></button>
+  </div>
+  <span class="sp"></span>
+  <div class="search">
+    <label for="q" style="position:absolute;left:-9999px" data-i18n="search_l">Нэр, албан тушаалаар хайх</label>
+    <input id="q" type="search" data-i18n-attr="placeholder:search" placeholder="Нэр, албан тушаалаар хайх…" autocomplete="off">
+    <output id="qn" for="q"></output>
+  </div>
+  <div class="seg" role="group" data-i18n-attr="aria-label:a_lang" aria-label="Хэл">
+    <button type="button" data-lang="mn" aria-pressed="true" lang="mn">МН</button>
+    <button type="button" data-lang="en" aria-pressed="false" lang="en">EN</button>
+  </div>
+  <button type="button" class="ic solo" id="theme" data-i18n-attr="aria-label:theme;title:theme" aria-label="Өнгөний горим солих" title="Өнгөний горим солих"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="moon" d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/><g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></g></svg></button>
+</div>
+<div class="sync" id="sync"><span class="st" id="st" hidden><i></i><span id="syncText" role="status"></span></span><span class="sample" id="sample" hidden data-i18n="sample">Жишээ өгөгдөл: нэр, зураг зохиомол.</span></div>
+
+<style>
+.stage{flex:1;min-height:600px;margin:0 24px;background:var(--card);border:1px solid var(--border);border-radius:16px;overflow:hidden;position:relative;background-image:radial-gradient(var(--border) 1px,transparent 1px);background-size:22px 22px}
+.chart-container{position:absolute;inset:0}
+.chart-container svg{display:block;cursor:grab}
+.chart-container path.link{stroke:var(--line);stroke-width:1.5px}
+.fallback{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--muted);padding:24px;text-align:center}
+/* --a = the node's group colour: a team colour inside a team, neutral grey elsewhere */
+.n{--a:var(--line);font-family:Inter,system-ui,sans-serif}
+.t1{--a:var(--t1)}.t2{--a:var(--t2)}.t3{--a:var(--t3)}.t4{--a:var(--t4)}.t5{--a:var(--t5)}.t6{--a:var(--t6)}
+.n-card{height:100%;background:var(--card);border:1px solid var(--border);border-top:3px solid var(--a);border-radius:12px;padding:11px 12px;display:flex;flex-direction:column;justify-content:center;text-align:left;box-shadow:var(--shadow);transition:box-shadow .18s,border-color .18s}
+.n:hover .n-card{box-shadow:var(--shadow-h)}
+.n-row{display:flex;align-items:center;gap:12px;min-width:0}
+.n-ava{flex:none;position:relative;width:46px;height:46px;border-radius:50%;overflow:hidden;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--a) 16%,var(--card));color:color-mix(in srgb,var(--a) 70%,var(--ink))}
+.n-ava svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.n-ph{position:absolute;inset:0;background-size:cover;background-position:center}
+.n-txt{flex:1;min-width:0}
+.n-name{font-size:14px;font-weight:650;line-height:18px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.n-name.empty{font-weight:500;font-style:italic;color:var(--muted)}
+.n-title{font-size:12.5px;line-height:16px;color:var(--ink);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.n-sub{font-size:11.5px;line-height:16px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.n-foot{margin-top:9px;padding-top:7px;border-top:1px solid var(--border);display:flex;justify-content:space-between;gap:8px;font-size:11.5px;line-height:16px;color:var(--muted)}
+.n-foot b{color:var(--ink)}
+.n-tag{flex:none;align-self:flex-start;font-size:11px;line-height:16px;font-weight:600;padding:1px 8px;border-radius:999px;background:var(--gap-bg);color:var(--gap-ink);border:1px dashed var(--gap)}
+.k-team .n-card{justify-content:flex-start;padding:14px;background:color-mix(in srgb,var(--a) 7%,var(--card));border-color:color-mix(in srgb,var(--a) 32%,var(--card));border-top-color:var(--a)}
+.k-team .n-ava{border-radius:12px;background:var(--a);color:var(--card);width:44px;height:44px}
+.k-team .n-name{font-size:17px;line-height:22px;font-weight:700}
+.k-team .n-sub{font-size:12.5px}
+.k-team .n-foot{margin-top:auto;border-color:color-mix(in srgb,var(--a) 22%,var(--card))}
+.pj{margin-top:10px}
+.pj-h{font-size:11px;line-height:16px;font-weight:600;letter-spacing:.03em;text-transform:uppercase;color:color-mix(in srgb,var(--a) 62%,var(--ink))}
+.pj-i{font-size:12.5px;line-height:17px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pj-i.none{color:var(--muted);font-style:italic}
+.k-att .n-card,.k-grp .n-card{border:1.5px dashed color-mix(in srgb,var(--a) 60%,var(--card));box-shadow:none}
+.k-gap .n-card{border:1.5px dashed var(--gap);background:var(--gap-bg);box-shadow:none}
+.k-gap .n-ava{background:var(--card);color:var(--gap-ink)}
+.k-gap .n-name,.k-gap .n-sub{color:var(--gap-ink)}
+.hl .n-card{outline:3px solid var(--accent);outline-offset:3px}
+.xb{margin:8px auto 0;width:40px;height:24px;border-radius:12px;background:var(--card);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;gap:3px;font:600 12px/1 Inter,system-ui,sans-serif;color:var(--muted);cursor:pointer}
+</style>
+<main class="stage">
+  <div class="chart-container" data-i18n-attr="aria-label:a_chart" aria-label="Байгууллагын бүтцийн зураг"></div>
+  <div class="fallback" id="fallback" data-i18n="loading">Бүтцийн зургийг ачаалж байна…</div>
+</main>
+
+<style>
+.legend{padding:12px 24px 20px;display:flex;flex-wrap:wrap;gap:6px 18px;font-size:12.5px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:7px}
+.legend i{flex:none;width:10px;height:10px;border-radius:3px;background:var(--a)}
+.legend i.d{background:none;border:1.5px dashed var(--line)}
+.legend i.g{background:none;border:1.5px dashed var(--gap)}
+.legend b{font-weight:600;color:var(--ink)}
+</style>
+<footer class="legend" id="legend"></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/d3-flextree@2.1.2/build/d3-flextree.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/d3-org-chart@3.1.1/build/d3-org-chart.min.js"></script>
+<script>
+(function () {
+  var root = document.documentElement;
+  var el = function (id) { return document.getElementById(id); };
+
+  // ── Хэл: монгол (mn), англи (en). Сонголтыг энэ хөтөч дээр санана.
+  var I18N = {
+    mn: {
+      title: 'Таван Богд Тек — технологийн POD бүтэц',
+      lead: 'Технологийн 5 албаны 92 орон тоог 6 POD болгон хуваарилсан санал. POD бүр өөрийн өнгөтэй. Зангилааны доорх товчоор задална.',
+      s_total: 'нийт орон тоо', s_core: 'POD цөм бүрэлдэхүүн', s_att: 'хавсарсан мэргэжилтэн', s_named: 'нэр оруулсан', s_gap: 'дутуу: бизнес аналист 2, QA 2',
+      a_toolbar: 'Бүтцийн зургийн удирдлага', a_views: 'Харагдац', a_canvas: 'Зургийн удирдлага', a_lang: 'Хэл', a_chart: 'Байгууллагын бүтцийн зураг', a_prev: 'Зургийн урьдчилсан харагдац',
+      v_overview: 'Тойм', v_teams: 'POD бүрэлдэхүүн', v_all: 'Бүгдийг дэлгэх',
+      fit: 'Дэлгэцэд багтаах', zin: 'Томруулах', zout: 'Жижгэрүүлэх', layout: 'Чиглэл солих', compact: 'Нягт байрлал', theme: 'Өнгөний горим солих',
+      search: 'Нэр, албан тушаалаар хайх…', search_l: 'Нэр, албан тушаалаар хайх', notfound: 'олдсонгүй',
+      loading: 'Бүтцийн зургийг ачаалж байна…', lib_fail: 'Бүтцийн зургийн санг ачаалж чадсангүй. Сүлжээгээ шалгаад хуудсаа дахин ачаална уу.',
+      sync_load: 'Хадгалсан мэдээллийг ачаалж байна…', sync_ok: 'Засвар хадгалагдана. Хуудсыг нээсэн бүх хүнд адил харагдана.', sync_ro: 'Зөвхөн харах горим. Засвар хадгалагдахгүй.',
+      sync_stale: 'Хадгалсан мэдээлэлд хараахан хүрч чадаагүй байна. Харагдаж буй мэдээлэл хуучин байж магадгүй.', sync_err: 'Хадгалсан мэдээлэлтэй холбогдож чадсангүй. Засвар хадгалагдахгүй.',
+      sample: 'Жишээ өгөгдөл: нэр, зураг зохиомол.',
+      noname: 'Нэр оруулаагүй', direct: 'Шууд харьяа', total: 'Нийт', positions: 'орон тоо', u_units: 'нэгж', u_teams: 'POD', u_pos: 'албан тушаал',
+      team: 'POD', nofocus: 'Чиглэл оруулаагүй', active: 'Хэрэгжиж буй төсөл', planned: 'Хэрэгжүүлэх төсөл', none: 'Оруулаагүй', more: '+ өөр {n} төсөл',
+      core: 'Цөм', attached: 'хавсарсан', missing: 'дутуу', lead_tag: 'ахлагч', missing_role: 'Дутуу үүрэг',
+      att_group: 'Хавсарсан', att_sub: 'Орон тоонд тооцохгүй', att_to: 'Хавсарсан', all_teams: 'бүх 6 POD',
+      gap_ba: '6 POD, 4 аналист', gap_qa: '6 POD, 4 инженер', del_sub: 'Архитектур, DevOps, чанарын хяналт, дизайн', ch_sub: 'POD бүрд хавсран ажиллана',
+      a_scn: 'Бүтцийн хувилбар', scn_a: 'А · одоогийн', scn_b: 'Б · санал', s_nogap: 'дутуу үүрэг',
+      scn_a_d: 'Хувилбар А: бизнес аналист, QA инженер цөм бүрэлдэхүүнд багтана. POD 5, POD 6 тус бүр хоёр үүрэг дутуу.',
+      scn_b_d: 'Хувилбар Б: бизнес аналист, QA инженер чаптер болж, POD бүрд хавсарна. Цөм 6–7 хүн, дутуу үүрэггүй.',
+      p_name: 'Ажилтны нэр', p_name_ph: 'Овгийн эхний үсэг, нэр', p_photo: 'Зураг', pick: 'Зураг сонгох', clear: 'Зургийг арилгах',
+      photo_ok: 'Зургийг дөрвөлжин болгож тайрч, жижгэрүүлээд хадгална.', photo_need: 'Зураг оруулахад энэ хуудсыг засах эрх шаардлагатай.',
+      shared_note: 'Энэ ажилтны нэр, зураг хавсарсан бүх багт адил харагдана.',
+      t_focus: 'Багийн чиглэл', t_focus_ph: 'Баг хариуцах бүтээгдэхүүн, систем', per_line: 'Мөр бүрд нэг төсөл бичнэ.', team_meta: 'Цөм бүрэлдэхүүн {c}, хавсарсан мэргэжилтэн {a}',
+      save: 'Хадгалах', close: 'Хаах', saving: 'Хадгалж байна…', saved: 'Хадгаллаа.',
+      e_perm: 'Засах эрхгүй тул хадгалах боломжгүй.', e_quota: 'Хадгалах зай дүүрсэн тул хадгалж чадсангүй.', e_any: 'Хадгалж чадсангүй. Дахин оролдоно уу.',
+      e_image: 'Энэ зургийг уншиж чадсангүй. PNG, JPEG эсвэл WebP зураг сонгоно уу.', e_ro: 'Зөвхөн харах горим тул засвар хадгалагдахгүй.',
+      logo_add: 'Лого оруулах', logo_replace: 'Лого солих', logo_alt: 'Таван Богд Тек компанийн лого', e_logo: 'Логог хадгалж чадсангүй. 2 MB-аас бага PNG, JPEG, WebP эсвэл SVG файл сонгоно уу.',
+      lg_color: 'Өнгө нь POD бүрийг заана', lg_neutral: 'Албандаа үлдсэн орон тоо', lg_att: 'Хавсарсан мэргэжилтэн', lg_gap: 'Дутуу үүрэг'
+    },
+    en: {
+      title: 'Tavan Bogd Tek — technology POD structure',
+      lead: 'A proposal that assigns the 92 positions of five technology offices to six PODs. Each POD has its own colour. Use the button under a node to expand it.',
+      s_total: 'total positions', s_core: 'in POD cores', s_att: 'attached specialists', s_named: 'names entered', s_gap: 'missing: 2 business analysts, 2 QA',
+      a_toolbar: 'Chart controls', a_views: 'View', a_canvas: 'Canvas controls', a_lang: 'Language', a_chart: 'Organization chart', a_prev: 'Photo preview',
+      v_overview: 'Overview', v_teams: 'POD members', v_all: 'Expand all',
+      fit: 'Fit to screen', zin: 'Zoom in', zout: 'Zoom out', layout: 'Switch direction', compact: 'Compact layout', theme: 'Switch colour theme',
+      search: 'Search by name or position…', search_l: 'Search by name or position', notfound: 'no match',
+      loading: 'Loading the chart…', lib_fail: 'The chart library could not be loaded. Check your connection and reload the page.',
+      sync_load: 'Loading saved data…', sync_ok: 'Edits are saved and shown to everyone who opens this page.', sync_ro: 'View only. Edits are not saved.',
+      sync_stale: 'Saved data cannot be reached yet. What you see may be out of date.', sync_err: 'Could not connect to saved data. Edits are not saved.',
+      sample: 'Sample data: names and photos are made up.',
+      noname: 'No name yet', direct: 'Direct reports', total: 'Total', positions: 'positions', u_units: 'units', u_teams: 'PODs', u_pos: 'positions',
+      team: 'POD', nofocus: 'No focus set', active: 'Active projects', planned: 'Planned projects', none: 'None yet', more: '+ {n} more',
+      core: 'Core', attached: 'attached', missing: 'missing', lead_tag: 'lead', missing_role: 'Missing role',
+      att_group: 'Attached', att_sub: 'Not counted in headcount', att_to: 'Attached', all_teams: 'all 6 PODs',
+      gap_ba: '4 analysts for 6 PODs', gap_qa: '4 engineers for 6 PODs', del_sub: 'Architecture, DevOps, quality assurance, design', ch_sub: 'Attached to every POD',
+      a_scn: 'Structure option', scn_a: 'A · current', scn_b: 'B · proposed', s_nogap: 'missing roles',
+      scn_a_d: 'Option A: business analysts and QA engineers sit in the POD cores. POD 5 and POD 6 each miss two roles.',
+      scn_b_d: 'Option B: business analysts and QA engineers form chapters attached to every POD. Cores of 6–7, no missing roles.',
+      p_name: 'Name', p_name_ph: 'Initial and given name', p_photo: 'Photo', pick: 'Choose photo', clear: 'Remove photo',
+      photo_ok: 'The photo is cropped to a square and scaled down before saving.', photo_need: 'Adding a photo requires edit access to this page.',
+      shared_note: 'This person’s name and photo appear the same in every team they are attached to.',
+      t_focus: 'Team focus', t_focus_ph: 'Products or systems the team owns', per_line: 'One project per line.', team_meta: 'Core {c}, attached {a}',
+      save: 'Save', close: 'Close', saving: 'Saving…', saved: 'Saved.',
+      e_perm: 'You do not have edit access, so this cannot be saved.', e_quota: 'Storage is full, so this could not be saved.', e_any: 'Could not save. Please try again.',
+      e_image: 'This image could not be read. Choose a PNG, JPEG or WebP file.', e_ro: 'View only, so edits are not saved.',
+      logo_add: 'Add logo', logo_replace: 'Replace logo', logo_alt: 'Tavan Bogd Tek logo', e_logo: 'The logo could not be saved. Choose a PNG, JPEG, WebP or SVG file under 2 MB.',
+      lg_color: 'Colour shows the POD', lg_neutral: 'Positions that stay in their office', lg_att: 'Attached specialist', lg_gap: 'Missing role'
+    }
+  };
+  var lang = root.getAttribute('lang') === 'en' ? 'en' : 'mn';
+  function tr(k, v) { var s = I18N[lang][k]; if (s == null) s = I18N.mn[k] || k; if (v) for (var x in v) s = s.replace('{' + x + '}', v[x]); return s; }
+  function pick(pair) { return pair[lang === 'en' ? 1 : 0]; }
+  function applyStatic() {
+    root.setAttribute('lang', lang);
+    Array.prototype.forEach.call(document.querySelectorAll('[data-i18n]'), function (e) { e.textContent = tr(e.getAttribute('data-i18n')); });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-i18n-attr]'), function (e) {
+      e.getAttribute('data-i18n-attr').split(';').forEach(function (p) { var kv = p.split(':'); e.setAttribute(kv[0], tr(kv[1])); });
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-lang]'), function (b) { b.setAttribute('aria-pressed', String(b.dataset.lang === lang)); });
+  }
+
+  var ALBA = {
+    top: ['Удирдлага', 'Management'],
+    pmo: ['Төслийн удирдлагын алба', 'Project Management Office'],
+    del: ['Төслийн хэрэгжилтийн алба', 'Project Delivery Office'],
+    data: ['Дата & AI архитектын алба', 'Data & AI Architecture Office'],
+    sec: ['Мэдээллийн аюулгүй байдлын алба', 'Information Security Office'],
+    inf: ['Дэд бүтэц & МТ үйл ажиллагааны алба', 'Infrastructure & IT Operations Office']
+  };
+
+  // ── Орон тоо: нэг мөр = нэг албан тушаал. id нь хадгалсан нэр, зургийн түлхүүр тул өөрчлөхгүй.
+  var SEATS = {}, ORDER = [];
+  function seat(id, alba, mn, en, grade) { SEATS[id] = { id: id, alba: alba, title: [mn, en], grade: grade || '' }; ORDER.push(id); }
+  function seats(prefix, n, alba, mn, en) { for (var i = 1; i <= n; i++) seat(prefix + '-' + i, alba, mn, en); }
+  seat('cto', 'top', 'Технологи хариуцсан дэд захирал', 'Deputy Director, Technology', 'M3');
+  seat('pmo-head', 'pmo', 'Төслийн удирдлагын албаны дарга', 'Head of Project Management Office', 'M3');
+  seats('tl', 5, 'pmo', 'Tech Lead', 'Tech Lead');
+  seats('sr', 10, 'pmo', 'Ахлах программ хангамжийн инженер', 'Senior Software Engineer');
+  seats('se', 9, 'pmo', 'Программ хангамжийн инженер', 'Software Engineer');
+  seats('ba', 4, 'pmo', 'Бизнес аналист', 'Business Analyst');
+  seats('pm', 4, 'pmo', 'Төслийн менежер', 'Project Manager');
+  seat('del-sa', 'del', 'Шийдлийн архитектор', 'Solutions Architect');
+  seat('del-cloud', 'del', 'Клауд архитектор', 'Cloud Architect');
+  seat('del-devops-sr', 'del', 'Ахлах DevOps инженер', 'Senior DevOps Engineer');
+  seat('del-devops', 'del', 'DevOps инженер', 'DevOps Engineer');
+  seat('del-gov', 'del', 'Төслийн засаглалын менежер', 'Project Governance Manager');
+  seat('del-pm', 'del', 'Төслийн менежер', 'Project Manager');
+  seat('del-qa-lead', 'del', 'Чанарын хяналтын ахлах менежер', 'Senior QA Manager');
+  seats('del-qa', 4, 'del', 'Чанарын хяналтын инженер', 'QA Engineer');
+  seat('del-designer', 'del', 'Бүтээгдэхүүний дизайнер', 'Product Designer');
+  seat('data-head', 'data', 'Дата & AI архитектын албаны дарга', 'Head of Data & AI Architecture', 'M3');
+  seat('data-pm', 'data', 'Дата төслийн менежер', 'Data Project Manager');
+  seats('data-ai', 2, 'data', 'AI автоматжуулалтын инженер', 'AI Automation Engineer');
+  seat('data-steward', 'data', 'Дата стевард', 'Data Steward');
+  seats('data-da', 4, 'data', 'Дата аналист', 'Data Analyst');
+  seats('data-de', 4, 'data', 'Дата инженер', 'Data Engineer');
+  seat('data-admin', 'data', 'Дата администратор', 'Data Administrator');
+  seat('data-ea', 'data', 'Байгууллагын архитектор', 'Enterprise Architect');
+  seat('data-tpm', 'data', 'Төслийн менежер', 'Project Manager');
+  seat('data-prog', 'data', 'Программ менежер', 'Program Manager');
+  seat('inf-head', 'inf', 'Дэд бүтэц & МТ үйл ажиллагааны албаны дарга', 'Head of Infrastructure & IT Operations', 'M3');
+  seat('inf-itlead', 'inf', 'IT ахлах менежер', 'Senior IT Manager', 'M4');
+  seats('inf-sm', 7, 'inf', 'Систем менежер', 'System Manager');
+  seats('inf-sa', 4, 'inf', 'Систем администратор', 'System Administrator');
+  seats('inf-net', 4, 'inf', 'Сүлжээний администратор', 'Network Administrator');
+  seats('inf-it', 7, 'inf', 'IT инженер', 'IT Engineer');
+  seat('sec-head', 'sec', 'Мэдээллийн аюулгүй байдлын албаны дарга', 'Head of Information Security', 'M3');
+  seat('sec-gov', 'sec', 'Мэдээллийн аюулгүй байдлын засаглалын менежер', 'Information Security Governance Manager');
+  seat('sec-cyber', 'sec', 'Кибер аюулгүй байдлын инженер', 'Cybersecurity Engineer');
+  seats('sec-admin', 2, 'sec', 'Мэдээллийн аюулгүй байдлын админ', 'Information Security Administrator');
+  seat('sec-analyst', 'sec', 'Мэдээллийн аюулгүй байдлын шинжээч', 'Information Security Analyst');
+
+  // ── Хувилбар. A: бизнес аналист, QA инженер POD цөмд. B: чаптер болж POD бүрд хавсарна.
+  var ENG = [['tl-1', 'sr-1', 'sr-2', 'se-1'], ['tl-2', 'sr-3', 'sr-4', 'se-2'], ['tl-3', 'sr-5', 'sr-6', 'se-3'], ['tl-4', 'sr-7', 'se-4', 'se-5'], ['tl-5', 'sr-8', 'se-6', 'se-7'], ['sr-9', 'sr-10', 'se-8', 'se-9']];
+  var OPS = [['pm-1', 'inf-sm-1', 'inf-sa-1'], ['pm-2', 'inf-sm-2', 'inf-sa-2'], ['pm-3', 'inf-sm-3', 'inf-sa-3'], ['pm-4', 'inf-sm-4'], ['del-pm', 'inf-sm-5', 'inf-sa-4'], ['data-tpm', 'inf-sm-6', 'inf-sm-7']];
+  var ATT = [['data-de-1', 'sec-cyber'], ['data-da-1', 'sec-analyst'], ['data-de-2', 'sec-admin-1'], ['data-da-2', 'sec-admin-2'], ['data-de-3', 'sec-gov'], ['data-da-3', 'sec-gov']];
+  var SHARED = ['data-ea', 'del-cloud'], DEVOPS = ['del-devops-sr', 'del-devops-sr', 'del-devops-sr', 'del-devops', 'del-devops', 'del-devops'];
+  var BAQA_A = [['ba-1', 'del-qa-1'], ['ba-2', 'del-qa-2'], ['ba-3', 'del-qa-3'], ['ba-4', 'del-qa-4'], null, null];
+  var BAQA_B = [['ba-1', 'del-qa-1'], ['ba-2', 'del-qa-2'], ['ba-3', 'del-qa-3'], ['ba-3', 'del-qa-3'], ['ba-4', 'del-qa-4'], ['ba-4', 'del-qa-4']];
+  function teamsFor(scn) {
+    return ENG.map(function (eng, i) {
+      var T = { lead: i === 5 ? 'sr-9' : '', att: ATT[i].concat(SHARED, [DEVOPS[i]]) };
+      if (scn === 'b') { T.core = eng.concat(OPS[i]); T.att = BAQA_B[i].concat(T.att); }
+      else { T.core = eng.concat(BAQA_A[i] || [], OPS[i]); T.short = !BAQA_A[i]; }
+      return T;
+    });
+  }
+
+  // ── Модны зангилаа. kind: person | att | team | unit | grp | gap. tc = POD өнгөний анги.
+  var N = [], by = {}, kidsOf = {}, inCore = {}, attTo = {}, TEAMS = [], scn = 'a';
+  function add(n) { N.push(n); by[n.id] = n; (kidsOf[n.parentId] = kidsOf[n.parentId] || []).push(n); return n; }
+  function person(seatId, parentId, x) { var n = { id: seatId, parentId: parentId, kind: 'person', seat: seatId, hc: 1, tc: '' }; if (x) for (var k in x) n[k] = x[k]; return add(n); }
+  function total(n) { var s = n.hc; (kidsOf[n.id] || []).forEach(function (c) { s += total(c); }); n.total = s; n.kids = (kidsOf[n.id] || []).length; return s; }
+  function build(next) {
+    scn = next === 'b' ? 'b' : 'a'; N.length = 0; by = {}; kidsOf = {}; inCore = {}; attTo = {}; TEAMS = teamsFor(scn);
+    person('cto', '', { hc: 0, cl: 'u_units' });
+    person('pmo-head', 'cto', { cl: scn === 'b' ? 'u_units' : 'u_teams' });
+    TEAMS.forEach(function (T, i) {
+      var no = i + 1, id = 't' + no, tc = 't' + no;
+      add({ id: id, parentId: 'pmo-head', kind: 'team', no: no, tc: tc, hc: 0, warn: !!T.short, core: T.core.length, att: T.att.length });
+      T.core.forEach(function (s, j) {
+        inCore[s] = no;
+        person(s, id, { tc: tc, showAlba: true, lead: T.lead === s });
+        if (T.short && j === 3) {
+          add({ id: id + '-gap-ba', parentId: id, kind: 'gap', tc: tc, label: ['Бизнес аналист', 'Business Analyst'], sub: 'gap_ba', hc: 0 });
+          add({ id: id + '-gap-qa', parentId: id, kind: 'gap', tc: tc, label: ['Чанарын хяналтын инженер', 'QA Engineer'], sub: 'gap_qa', hc: 0 });
+        }
+      });
+      var g = id + '-a';
+      add({ id: g, parentId: id, kind: 'grp', tc: tc, hc: 0, count: T.att.length });
+      T.att.forEach(function (s) {
+        (attTo[s] = attTo[s] || []).push(no);
+        add({ id: g + '-' + s, parentId: g, kind: 'att', tc: tc, seat: s, hc: 0 });
+      });
+    });
+    if (scn === 'b') add({ id: 'ba-ch', parentId: 'pmo-head', kind: 'unit', tc: '', hc: 0, cl: 'u_pos', label: ['Бизнес шинжилгээний чаптер', 'Business analysis chapter'], sub: 'ch_sub' });
+    add({ id: 'del', parentId: 'cto', kind: 'unit', tc: '', hc: 0, cl: 'u_pos', label: ALBA.del, sub: 'del_sub' });
+    var HOME = { pmo: 'ba-ch', del: 'del', data: 'data-head', inf: 'inf-head', sec: 'sec-head' };
+    person('data-head', 'cto', { cl: 'u_pos' });
+    person('inf-head', 'cto', { cl: 'u_pos' });
+    person('sec-head', 'cto', { cl: 'u_pos' });
+    ORDER.forEach(function (s) { if (!by[s] && !inCore[s]) person(s, HOME[SEATS[s].alba], {}); });
+    total(by.cto);
+  }
+  var savedScn = 'a'; try { savedScn = localStorage.getItem('orgchart-scn') || 'a'; } catch (e) {}
+  build(savedScn);
+  function depth(n) { var d = 0; while (n.parentId) { n = by[n.parentId]; d++; } return d; }
+  function teamName(no) { return tr('team') + ' ' + no; }
+  function attText(seatId) { var a = attTo[seatId]; return a ? tr('att_to') + ': ' + (a.length === 6 ? tr('all_teams') : a.map(teamName).join(', ')) : ''; }
+
+  // ── Хадгалсан мэдээлэл: ажилтан (people/<орон тооны id>), баг (teams/<багийн id>), лого (meta/brand)
+  var P = {}, T = {}, BR = {};
+  function okId(v) { return typeof v === 'string' && /^[A-Za-z0-9_-]{6,80}$/.test(v); }
+  function pName(seatId) { var p = P[seatId]; return p && typeof p.name === 'string' ? p.name.trim().slice(0, 80) : ''; }
+  function pPhoto(seatId) { var p = P[seatId]; return p && okId(p.photo) ? p.photo : ''; }
+  function lines(v) { return (Array.isArray(v) ? v : []).filter(function (s) { return typeof s === 'string' && s.trim(); }).map(function (s) { return s.trim().slice(0, 120); }).slice(0, 30); }
+  function team(id) { var t = T[id] || {}; return { focus: typeof t.focus === 'string' ? t.focus.trim().slice(0, 80) : '', active: lines(t.active), planned: lines(t.planned) }; }
+
+  var ICON = {
+    person: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>',
+    unit: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 10v10"/></svg>',
+    team: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="9" r="3.2"/><circle cx="17" cy="10" r="2.4"/><path d="M3 20c0-3.3 2.7-5 6-5s6 1.7 6 5M15.5 15.2c2.7.1 5.5 1.3 5.5 4.3"/></svg>',
+    grp: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h10v10M7 17 17 7"/></svg>',
+    gap: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>'
+  };
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+
+  function pjBlock(title, list) {
+    var h = '<div class="pj"><div class="pj-h">' + esc(title) + ' · ' + list.length + '</div>';
+    if (!list.length) return h + '<div class="pj-i none">' + esc(tr('none')) + '</div></div>';
+    list.slice(0, 3).forEach(function (s) { h += '<div class="pj-i">' + esc(s) + '</div>'; });
+    if (list.length > 3) h += '<div class="pj-i none">' + esc(tr('more', { n: list.length - 3 })) + '</div>';
+    return h + '</div>';
+  }
+  function pjRows(list) { return Math.max(1, Math.min(list.length, 3) + (list.length > 3 ? 1 : 0)); }
+  function teamHeight(id) { var t = team(id); return 164 + 17 * (pjRows(t.active) + pjRows(t.planned)); }
+  function nodeH(x) { return x.kind === 'team' ? teamHeight(x.id) : (x.kids && x.kind !== 'grp') ? 128 : 96; }
+
+  function row(icon, photo, name, nameEmpty, title, sub, tag) {
+    return '<div class="n-row"><div class="n-ava">' + icon + (photo ? '<span class="n-ph" style="background-image:url(/_blob/' + photo + ')"></span>' : '') + '</div>' +
+      '<div class="n-txt"><div class="n-name' + (nameEmpty ? ' empty' : '') + '">' + esc(name) + '</div>' +
+      (title ? '<div class="n-title">' + esc(title) + '</div>' : '') + (sub ? '<div class="n-sub">' + esc(sub) + '</div>' : '') + '</div>' +
+      (tag ? '<span class="n-tag">' + esc(tag) + '</span>' : '') + '</div>';
+  }
+  function card(d) {
+    var x = d.data, open = '<div class="n k-' + x.kind + (x.tc ? ' ' + x.tc : '') + (x._highlighted ? ' hl' : '') + '" style="width:' + d.width + 'px;height:' + d.height + 'px"><div class="n-card">';
+    if (x.kind === 'person' || x.kind === 'att') {
+      var s = SEATS[x.seat], name = pName(x.seat), bits = [];
+      if (x.lead) bits.push(tr('lead_tag'));
+      if (x.kind === 'att') bits.push(tr('attached') + ' · ' + pick(ALBA[s.alba]));
+      else if (x.showAlba) bits.push(pick(ALBA[s.alba]));
+      else if (attTo[x.seat]) bits.push(attText(x.seat));
+      return open + row(ICON.person, pPhoto(x.seat), name || tr('noname'), !name, pick(s.title), bits.join(' · ')) +
+        (x.kids ? '<div class="n-foot"><span>' + esc(tr('direct')) + ': ' + x.kids + ' ' + esc(tr(x.cl)) + '</span><span>' + esc(tr('total')) + ': <b>' + x.total + '</b></span></div>' : '') + '</div></div>';
+    }
+    if (x.kind === 'team') {
+      var t = team(x.id);
+      return open + row(ICON.team, '', teamName(x.no), false, '', t.focus || tr('nofocus'), x.warn ? tr('missing') : '') +
+        pjBlock(tr('active'), t.active) + pjBlock(tr('planned'), t.planned) +
+        '<div class="n-foot"><span>' + esc(tr('core')) + ' ' + x.core + ' · ' + esc(tr('attached')) + ' ' + x.att + '</span><span><b>' + x.total + '</b> ' + esc(tr('positions')) + '</span></div></div></div>';
+    }
+    if (x.kind === 'gap') return open + row(ICON.gap, '', pick(x.label), false, '', tr('missing_role') + ' · ' + tr(x.sub)) + '</div></div>';
+    if (x.kind === 'grp') return open + row(ICON.grp, '', tr('att_group') + ' · ' + x.count, false, '', tr('att_sub')) + '</div></div>';
+    return open + row(ICON.unit, '', pick(x.label), false, '', tr(x.sub)) +
+      '<div class="n-foot"><span>' + x.kids + ' ' + esc(tr(x.cl)) + '</span><span><b>' + x.total + '</b> ' + esc(tr('positions')) + '</span></div></div></div>';
+  }
+
+  applyStatic();
+  var fallback = el('fallback');
+  if (!window.d3 || !d3.OrgChart) { fallback.textContent = tr('lib_fail'); fallback.removeAttribute('data-i18n'); return; }
+  fallback.remove();
+
+  var box = document.querySelector('.chart-container');
+  var chart = new d3.OrgChart()
+    .container('.chart-container')
+    .data(N)
+    .svgHeight(box.clientHeight)
+    .nodeWidth(function () { return 272; })
+    .nodeHeight(function (d) { return nodeH(d.data); })
+    .childrenMargin(function () { return 56; })
+    .siblingsMargin(function () { return 24; })
+    .neighbourMargin(function () { return 48; })
+    .compactMarginBetween(function () { return 20; })
+    .compactMarginPair(function () { return 56; })
+    .scaleExtent([0.06, 2.5])
+    .nodeUpdate(function () {})
+    .linkUpdate(function () { d3.select(this).attr('stroke-width', 1.5); })
+    .buttonContent(function (o) { return '<div class="xb">' + (o.node.children ? '−' : '+') + '<span>' + o.node.data._directSubordinatesPaging + '</span></div>'; })
+    .nodeContent(card);
+
+  // ── POD-уудыг 3 багана, 2 мөрөөр байрлуулна (дээрээс доош чиглэлд). Сангийн тооцсон байрлалыг зурахын өмнө засна.
+  var st = chart.getChartState(), LB = st.layoutBindings.top, GX = 72, GY = 76, curLink = null;
+  function shift(node, dx, dy) { node.each(function (d) { d.x += dx; d.y += dy; }); }
+  function bbox(node) {
+    var b = { x0: Infinity, x1: -Infinity, y0: node.y, y1: -Infinity };
+    node.each(function (d) { b.x0 = Math.min(b.x0, d.x - d.width / 2); b.x1 = Math.max(b.x1, d.x + d.width / 2); b.y1 = Math.max(b.y1, d.y + d.height + (d.children || d._children ? 18 : 0)); });
+    return b;
+  }
+  function regrid(root) {
+    root.each(function (d) { d._g = null; });
+    var P = (root.children || []).filter(function (d) { return d.id === 'pmo-head'; })[0];
+    if (!P || !P.children) return;
+    var pods = P.children.filter(function (d) { return d.data.kind === 'team'; }), rest = P.children.filter(function (d) { return d.data.kind !== 'team'; });
+    if (pods.length !== 6) return;
+    var oldX0 = Infinity, oldX1 = -Infinity, y0 = Infinity, oldPx = P.x;
+    P.children.forEach(function (c) { var b = bbox(c); oldX0 = Math.min(oldX0, b.x0); oldX1 = Math.max(oldX1, b.x1); y0 = Math.min(y0, c.y); c.flexCompactDim = null; });
+    var bx = pods.map(bbox), colW = [0, 0, 0], rowH = 0;
+    pods.forEach(function (p, i) { colW[i % 3] = Math.max(colW[i % 3], bx[i].x1 - bx[i].x0); if (i < 3) rowH = Math.max(rowH, bx[i].y1 - bx[i].y0); });
+    var colX = [oldX0, oldX0 + colW[0] + GX, oldX0 + colW[0] + colW[1] + 2 * GX], busY = (P.y + P.height + y0) / 2;
+    pods.forEach(function (p, i) {
+      var c = i % 3, low = i >= 3, b = bx[i], top = low ? y0 + rowH + GY : y0;
+      shift(p, colX[c] + (colW[c] - (b.x1 - b.x0)) / 2 - b.x0, top - b.y0);
+      p._g = low ? { gx: colX[c] - GX / 2, y1: busY, y2: top - GY / 2 } : { y1: busY };   // доод мөрийн холбоос баганын завсраар явна
+    });
+    var right = colX[2] + colW[2];
+    rest.forEach(function (n) { var b = bbox(n); shift(n, right + GX - b.x0, y0 - b.y0); right += GX + b.x1 - b.x0; n._g = { y1: busY }; });
+    var delta = oldX1 - right;
+    root.children.forEach(function (c) { if (c !== P && c.x > oldPx) shift(c, -delta, 0); });
+    P.x = (oldX0 + right) / 2;
+    var rx0 = Infinity, rx1 = -Infinity;
+    root.children.forEach(function (c) { rx0 = Math.min(rx0, c.x - c.width / 2); rx1 = Math.max(rx1, c.x + c.width / 2); });
+    root.x = (rx0 + rx1) / 2;
+  }
+  function rounded(p, r) {
+    var d = 'M ' + p[0][0] + ' ' + p[0][1];
+    for (var i = 1; i < p.length - 1; i++) {
+      var a = p[i - 1], b = p[i], c = p[i + 1];
+      var d1 = Math.min(r, (Math.abs(b[0] - a[0]) + Math.abs(b[1] - a[1])) / 2), d2 = Math.min(r, (Math.abs(c[0] - b[0]) + Math.abs(c[1] - b[1])) / 2);
+      d += ' L ' + (b[0] - Math.sign(b[0] - a[0]) * d1) + ' ' + (b[1] - Math.sign(b[1] - a[1]) * d1) + ' Q ' + b[0] + ' ' + b[1] + ' ' + (b[0] + Math.sign(c[0] - b[0]) * d2) + ' ' + (b[1] + Math.sign(c[1] - b[1]) * d2);
+    }
+    return d + ' L ' + p[p.length - 1][0] + ' ' + p[p.length - 1][1];
+  }
+  var baseDiagonal = st.diagonal;
+  LB.swap = function (d, i, arr) { if (i === 0) regrid(arr[0]); };
+  LB.linkX = function (n) { curLink = n; return n.x; };
+  st.diagonal = function (s, t, m, o) {
+    var n = curLink; curLink = null;
+    if (n && n._g && s.x === n.x && s.y === n.y) return rounded(n._g.gx == null ? [[t.x, t.y], [t.x, n._g.y1], [s.x, n._g.y1], [s.x, s.y]] : [[t.x, t.y], [t.x, n._g.y1], [n._g.gx, n._g.y1], [n._g.gx, n._g.y2], [s.x, n._g.y2], [s.x, s.y]], 16);
+    return baseDiagonal(s, t, m, o);
+  };
+
+  // ── Харагдац: тойм / багийн бүрэлдэхүүн / бүгд
+  var viewBtns = Array.prototype.slice.call(document.querySelectorAll('[data-view]'));
+  var curView = 'overview';
+  function setView(v) {
+    curView = v;
+    N.forEach(function (n) {
+      var d = depth(n), par = by[n.parentId];
+      n._highlighted = false; n._centered = false; n._upToTheRootHighlighted = false;
+      n._expanded = v === 'all' ? true : v === 'teams' ? (d <= 1 || n.kind === 'team' || (par && par.kind === 'team')) : (d <= 1 || n.kind === 'team');
+    });
+    viewBtns.forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.view === v)); });
+    chart.initialExpandLevel(1).render().fit();
+  }
+  viewBtns.forEach(function (b) { b.addEventListener('click', function () { setView(b.dataset.view); }); });
+  setView('overview');
+
+  var rr;
+  function rerender() { clearTimeout(rr); rr = setTimeout(function () { chart.render(); paintLegend(); }, 60); }
+  function countNamed() {
+    var sample = false;
+    ORDER.forEach(function (s) { if (P[s] && P[s].sample === true) sample = true; });
+    el('sample').hidden = !sample;
+  }
+  function paintLegend() {
+    var h = '<span><b>' + esc(tr('lg_color')) + ':</b></span>';
+    TEAMS.forEach(function (_, i) { var f = team('t' + (i + 1)).focus; h += '<span class="t' + (i + 1) + '"><i></i>' + esc(teamName(i + 1) + (f ? ' · ' + f : '')) + '</span>'; });
+    h += '<span style="--a:var(--line)"><i></i>' + esc(tr('lg_neutral')) + '</span><span><i class="d"></i>' + esc(tr('lg_att')) + '</span><span><i class="g"></i>' + esc(tr('lg_gap')) + '</span>';
+    el('legend').innerHTML = h;
+  }
+  paintLegend();
+
+  // ── Хувилбар солих: модыг дахин байгуулж, тоон үзүүлэлтийг шинэчилнэ
+  var scnBtns = Array.prototype.slice.call(document.querySelectorAll('[data-scn]'));
+  function paintScn() {
+    var core = 0, gaps = 0, att = 0;
+    N.forEach(function (n) { if (n.kind === 'team') core += n.total; if (n.kind === 'gap') gaps++; });
+    for (var k in attTo) att++;
+    el('sCore').textContent = core; el('sAtt').textContent = att; el('sGap').textContent = gaps;
+    el('sGapBox').className = 'stat' + (gaps ? ' gap' : '');
+    el('sGapText').textContent = tr(gaps ? 's_gap' : 's_nogap');
+    el('scnText').textContent = tr(scn === 'b' ? 'scn_b_d' : 'scn_a_d');
+    scnBtns.forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.scn === scn)); });
+  }
+  scnBtns.forEach(function (b) {
+    b.addEventListener('click', function () {
+      if (b.dataset.scn === scn) return;
+      build(b.dataset.scn);
+      try { localStorage.setItem('orgchart-scn', scn); } catch (e) {}
+      q.value = ''; hits = []; qn.textContent = '';
+      chart.data(N); setView(curView); paintScn(); paintLegend();
+    });
+  });
+  paintScn();
+
+  el('fit').addEventListener('click', function () { chart.fit(); });
+  el('zin').addEventListener('click', function () { chart.zoomIn(); });
+  el('zout').addEventListener('click', function () { chart.zoomOut(); });
+  var layouts = ['top', 'left'], li = 0;
+  el('layout').addEventListener('click', function () { li = (li + 1) % layouts.length; chart.layout(layouts[li]).render().fit(); });
+  el('compact').addEventListener('click', function () {
+    var on = this.getAttribute('aria-pressed') !== 'true';
+    this.setAttribute('aria-pressed', String(on));
+    chart.compact(on).render().fit();
+  });
+  el('theme').addEventListener('click', function () {
+    var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    root.setAttribute('data-theme', next);
+    try { localStorage.setItem('orgchart-theme', next); } catch (e) {}
+    paintLogo();
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-lang]'), function (b) {
+    b.addEventListener('click', function () {
+      if (lang === b.dataset.lang) return;
+      lang = b.dataset.lang;
+      try { localStorage.setItem('orgchart-lang', lang); } catch (e) {}
+      applyStatic(); paintSync(); paintScn(); paintLegend(); paintLogo(); chart.render();
+      if (q.value.trim()) show(true);
+    });
+  });
+
+  // ── Хайлт: нэр, албан тушаал, албаар хоёр хэлээр хайна. Enter дарахад дараагийн илэрц рүү шилжинэ.
+  var q = el('q'), qn = el('qn'), hits = [], hi = 0;
+  function hay(n) {
+    if (n.seat) { var s = SEATS[n.seat]; return (pName(n.seat) + ' ' + s.title.join(' ') + ' ' + ALBA[s.alba].join(' ')).toLowerCase(); }
+    if (n.kind === 'team') return ('pod ' + n.no + ' баг ' + n.no + ' team ' + n.no + ' ' + team(n.id).focus).toLowerCase();
+    if (n.kind === 'gap') return n.label.join(' ').toLowerCase();
+    return '';
+  }
+  function show(keepView) {
+    if (!keepView) chart.clearHighlighting();
+    if (!hits.length) { qn.textContent = q.value.trim() ? tr('notfound') : ''; return; }
+    qn.textContent = (hi + 1) + ' / ' + hits.length;
+    if (keepView) return;
+    chart.setHighlighted(hits[hi].id).render();
+    var id = hits[hi].id, node = chart.getChartState().root.descendants().filter(function (d) { return d.id === id; })[0];
+    if (node) chart.fit({ nodes: node.children && node.children.length ? [node].concat(node.children) : node.parent ? [node.parent].concat(node.parent.children || []) : [node] });
+  }
+  q.addEventListener('input', function () {
+    var s = q.value.trim().toLowerCase();
+    hits = s ? N.filter(function (n) { return hay(n).indexOf(s) >= 0; }) : [];
+    hi = 0; show();
+  });
+  q.addEventListener('keydown', function (e) { if (e.key === 'Enter' && hits.length) { e.preventDefault(); hi = (hi + 1) % hits.length; show(); } });
+
+  var rt;
+  window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(function () { chart.svgHeight(box.clientHeight).render().fit(); }, 150); });
+
+  // ── Хадгалалт: db (нэр, төсөл, лого) ба assets (зураг). Байхгүй бол тухайн хэсгийг идэвхгүй болгоно.
+  var db = null, assets = null, canWrite = false, syncState = ['', 'sync_load'];
+  function setSync(cls, key) { syncState = [cls, key]; paintSync(); }
+  function paintSync() { var quiet = syncState[0] !== 'warn' || syncState[1] === 'sync_ro'; el('sync').className = 'sync' + (syncState[0] ? ' ' + syncState[0] : ''); el('st').hidden = quiet; el('syncText').textContent = quiet ? '' : tr(syncState[1]); }
+  paintSync();
+  var loadTimer, pending = 3;
+  function loaded() { if (pending > 0 && --pending > 0) return; clearTimeout(loadTimer); if (canWrite) setSync('ok', 'sync_ok'); }
+  function dead() { clearTimeout(loadTimer); canWrite = false; setSync('warn', 'sync_err'); paintLogo(); }
+  function listen(col, target, after) {
+    db.collection(col).onSnapshot(function (snap) {
+      for (var k in target) delete target[k];
+      snap.docs.forEach(function (doc) { var v = doc.data(); if (v && typeof v === 'object') target[doc.id] = v; });
+      if (!snap.metadata || !snap.metadata.fromCache) loaded();
+      after(); rerender();
+    }, dead);
+  }
+  var use = window.claude && typeof window.claude.use === 'function' ? window.claude.use.bind(window.claude) : null;
+  if (!use) setSync('warn', 'sync_ro');
+  else {
+    use('db').then(function (ns) {
+      if (!ns) { setSync('warn', 'sync_ro'); return; }
+      db = ns; canWrite = true; paintLogo();
+      loadTimer = setTimeout(function () { setSync('warn', 'sync_stale'); }, 10000);
+      listen('people', P, countNamed);
+      listen('teams', T, function () {});
+      db.doc('meta/brand').onSnapshot(function (snap) {
+        var v = snap.exists ? snap.data() : null; BR = v && typeof v === 'object' ? v : {};
+        if (!snap.metadata || !snap.metadata.fromCache) loaded();
+        paintLogo();
+      }, dead);
+    }, function () { setSync('warn', 'sync_ro'); });
+    use('assets').then(function (ns) { assets = ns || null; paintLogo(); }, function () {});
+  }
+
+  // ── Лого: засах эрхтэй хүн файл сонгож оруулна
+  var logoBusy = false;
+  function paintLogo() {
+    var dark = root.getAttribute('data-theme') === 'dark';
+    var box = el('logo'), id = dark && okId(BR.logoDark) ? BR.logoDark : okId(BR.logo) ? BR.logo : '', can = !!assets && canWrite;
+    box.innerHTML = ''; box.className = 'logo' + (can ? ' can' : '') + (id ? '' : ' empty'); box.hidden = !id && !can;
+    if (id) { var img = document.createElement('img'); img.src = '/_blob/' + id; img.alt = tr('logo_alt'); img.addEventListener('error', function () { img.remove(); if (can) { box.classList.add('empty'); box.insertBefore(document.createTextNode(tr('logo_add')), box.firstChild); } else box.hidden = true; }); box.appendChild(img); }
+    else if (can) box.appendChild(document.createTextNode(tr('logo_add')));
+    if (can) {
+      var inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/png,image/jpeg,image/webp,image/svg+xml';
+      inp.setAttribute('aria-label', tr(id ? 'logo_replace' : 'logo_add')); inp.title = tr(id ? 'logo_replace' : 'logo_add');
+      inp.addEventListener('change', function () { var f = inp.files && inp.files[0]; if (f) saveLogo(f); });
+      box.appendChild(inp);
+    }
+  }
+  function saveLogo(file) {
+    var types = { 'image/png': 1, 'image/jpeg': 1, 'image/webp': 1, 'image/svg+xml': 1 };
+    if (logoBusy || !assets || !db) return;
+    if (!types[file.type] || file.size > 2 * 1024 * 1024) { setSync('warn', 'e_logo'); return; }
+    logoBusy = true;
+    var old = okId(BR.logo) ? BR.logo : '';
+    assets.upload(file, { type: file.type }).then(function (r) {
+      return db.doc('meta/brand').set({ logo: r.id }).then(function () { BR = { logo: r.id }; paintLogo(); setSync('ok', 'sync_ok'); if (old && old !== r.id) assets.delete(old).catch(function () {}); });
+    }).catch(function () { setSync('warn', 'e_logo'); }).then(function () { logoBusy = false; });
+  }
+  paintLogo();
+})();
+</script>
+</body>
+</html>
